@@ -12,3 +12,9 @@ Thumbs.db
 # Bases H2 de las aplicaciones SOA cuando IntelliJ las ejecuta con la raíz del
 # repositorio como carpeta de trabajo.
 /data/
+
+# Variables de entorno con credenciales (Supabase, Gmail, Wompi, JWT_SECRETO):
+# nunca se suben. Se puede compartir una plantilla sin valores como .env.example.
+.env
+.env.*
+!.env.example
