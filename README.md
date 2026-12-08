@@ -313,3 +313,7 @@ Los acuerdos completos están en [ESTANDARES.md](ESTANDARES.md). En resumen:
 
 - Cristian Farid Amado Peña
 - Cristian Santiago Silva Muñoz
+
+## Licencia
+
+[MIT](LICENSE). Las imágenes, logos y videos de Game Spot no hacen parte de la licencia.
