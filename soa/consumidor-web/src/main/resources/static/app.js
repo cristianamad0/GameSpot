@@ -10,7 +10,13 @@ const fechaLarga = new Intl.DateTimeFormat('es-CO', { timeZone: ZONA, weekday: '
 const fechaHora = new Intl.DateTimeFormat('es-CO', { timeZone: ZONA, dateStyle: 'medium', timeStyle: 'short' });
 const hora = new Intl.DateTimeFormat('es-CO', { timeZone: ZONA, hour: 'numeric', minute: '2-digit' });
 const hora24 = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit' });
-const ETIQUETAS = { PENDIENTE_PAGO: 'Pendiente de pago', CONFIRMADA: 'Confirmada', CANCELADA: 'Cancelada' };
+const ETIQUETAS = {
+  PENDIENTE_PAGO: 'Pendiente de pago',
+  CONFIRMADA: 'Confirmada',
+  CANCELADA: 'Cancelada',
+  // CACS-47: sin pagar después de 15 minutos.
+  EXPIRADA: 'Vencida',
+};
 const MOTIVOS = { OCUPADO: 'Ocupado', PASADO: 'Ya pasó', FUERA_DE_SERVICIO: 'Fuera de servicio' };
 const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 // CACS-31: ilustraciones propias de cada modalidad (img/consola-<modalidad>.svg). Si una modalidad
@@ -613,7 +619,8 @@ $('boton-confirmar').addEventListener('click', async () => {
     $('texto-exito').textContent =
       creada.nombreEquipo + ', ' + fechaHora.format(new Date(creada.inicio)) + ' a nombre de ' +
       sesion().nombre + '. Total ' + pesos.format(creada.precioTotalPesos) + '. Paga el adelanto de ' +
-      pesos.format(creada.adelantoPesos) + ' para confirmarla.';
+      pesos.format(creada.adelantoPesos) + ' antes de las ' + hora.format(new Date(creada.pagarAntesDe)) +
+      ' (tienes 15 minutos) para confirmarla; si no, la reserva vence y el turno se libera.';
     $('boton-pagar-ahora').hidden = false;
     irAPaso(4);
     cargarMisReservas();
@@ -686,12 +693,31 @@ async function cargarMisReservas() {
       elemento('p', '', fechaHora.format(new Date(item.inicio)) + ' – ' + hora.format(new Date(item.fin))),
       elemento('p', '', 'Total ' + pesos.format(item.precioTotalPesos) + ' · Adelanto ' + pesos.format(item.adelantoPesos)),
     );
+    // CACS-47: plazo de pago y reglas de vencimiento y de adelanto sin devolución.
+    if (item.estado === 'PENDIENTE_PAGO' && item.pagarAntesDe) {
+      tarjeta.append(
+        elemento('p', 'reserva__plazo', 'Paga el adelanto antes de las ' + hora.format(new Date(item.pagarAntesDe)) + ' o la reserva vence.'),
+      );
+    }
+    if (item.estado === 'EXPIRADA') {
+      tarjeta.append(elemento('p', 'suave', 'No se pagó el adelanto dentro de 15 minutos; el turno quedó libre.'));
+    }
     const acciones = elemento('div', 'acciones');
     if (item.estado === 'PENDIENTE_PAGO') {
       acciones.append(boton('Pagar adelanto', 'boton--pequeno', () => cambiarEstadoReserva(item.id, 'pago')));
     }
-    if (item.estado !== 'CANCELADA') {
-      acciones.append(boton('Cancelar', 'boton--peligro boton--pequeno', () => cambiarEstadoReserva(item.id, 'cancelacion')));
+    if (item.estado === 'PENDIENTE_PAGO' || item.estado === 'CONFIRMADA') {
+      acciones.append(
+        boton('Cancelar', 'boton--peligro boton--pequeno', () => {
+          const aviso =
+            item.estado === 'CONFIRMADA'
+              ? 'Si cancelas, el adelanto de ' + pesos.format(item.adelantoPesos) + ' no se devuelve. ¿Cancelar la reserva?'
+              : '¿Cancelar la reserva?';
+          if (window.confirm(aviso)) {
+            cambiarEstadoReserva(item.id, 'cancelacion');
+          }
+        }),
+      );
     }
     if (acciones.children.length) {
       tarjeta.append(acciones);
@@ -850,18 +876,14 @@ function pintarMuroCaratulas() {
 }
 
 // ---------- Videos del local (CACS-32) ----------
-// Se reproducen sin sonido solo mientras se ven en pantalla; con "reducir movimiento" quedan quietos
-// y se reproducen al tocarlos.
-const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+// CACS-40: se reproducen solos y sin sonido mientras se ven en pantalla, también con "reducir
+// movimiento" (el equipo lo pidió así). Cada uno tiene su botón para pausarlo, y si el visitante
+// lo pausa, no vuelve a arrancar solo.
 function prepararVideos() {
-  const portada = document.querySelector('.portada__video');
-  if (reducirMovimiento && portada) {
-    portada.removeAttribute('autoplay');
-    portada.pause();
-  }
   const videos = document.querySelectorAll('.videos-local video');
   for (const video of videos) {
+    // Los navegadores solo permiten la reproducción automática de videos sin sonido.
+    video.muted = true;
     // CACS-36: botón visible para reproducir o pausar; el video siempre muestra su portada.
     const boton = elemento('button', 'video__play', '▶');
     boton.type = 'button';
@@ -871,7 +893,10 @@ function prepararVideos() {
       boton.setAttribute('aria-label', (video.paused ? 'Reproducir ' : 'Pausar ') + titulo);
       boton.classList.toggle('reproduciendo', !video.paused);
     };
-    const alternar = () => (video.paused ? video.play().catch(() => {}) : video.pause());
+    const alternar = () => {
+      video.dataset.pausadoPorUsuario = String(!video.paused);
+      return video.paused ? video.play().catch(() => {}) : video.pause();
+    };
     boton.addEventListener('click', alternar);
     video.addEventListener('click', alternar);
     video.addEventListener('play', actualizar);
@@ -879,14 +904,17 @@ function prepararVideos() {
     video.parentElement.append(boton);
     actualizar();
   }
-  if (reducirMovimiento || !('IntersectionObserver' in window)) {
+  if (!('IntersectionObserver' in window)) {
+    videos.forEach((video) => video.play().catch(() => {}));
     return;
   }
   const observador = new IntersectionObserver(
     (entradas) => {
       for (const entrada of entradas) {
         if (entrada.isIntersecting) {
-          entrada.target.play().catch(() => {});
+          if (entrada.target.dataset.pausadoPorUsuario !== 'true') {
+            entrada.target.play().catch(() => {});
+          }
         } else {
           entrada.target.pause();
         }
@@ -905,6 +933,19 @@ function formatoReto(segundos) {
   return segundos.toFixed(2).padStart(5, '0');
 }
 
+// CACS-43: el gato del reto comenta cada intento y da un brinco al detener el cronómetro.
+function gatoDice(texto, reacciona) {
+  const globo = $('reto-gato-dice');
+  globo.textContent = texto;
+  const gato = globo.closest('.reto__gato');
+  gato.classList.remove('reto__gato--reacciona');
+  if (reacciona) {
+    // Leer el ancho obliga al navegador a reiniciar la animación del brinco.
+    void gato.offsetWidth;
+    gato.classList.add('reto__gato--reacciona');
+  }
+}
+
 function pintarCronometro() {
   $('reto-tiempo').textContent = formatoReto((performance.now() - reto.inicio) / 1000);
   reto.cuadro = requestAnimationFrame(pintarCronometro);
@@ -917,6 +958,7 @@ $('reto-boton').addEventListener('click', () => {
     reto.inicio = performance.now();
     boton.textContent = '¡Detener!';
     $('reto-resultado').textContent = 'Corre el tiempo… detenlo en 10,00.';
+    gatoDice('👀 No parpadeo…', false);
     reto.cuadro = requestAnimationFrame(pintarCronometro);
     return;
   }
@@ -930,9 +972,12 @@ $('reto-boton').addEventListener('click', () => {
   let mensaje;
   if (diferencia === 0) {
     mensaje = '¡10,00 exactos! Ven el fin de semana y hazlo en el local para pagar la mitad.';
+    gatoDice('¡Miau! ¡Perfecto! 😼', true);
   } else {
-    const animo = Math.abs(diferencia) <= 0.3 ? '¡Casi lo logras!' : 'Sigue practicando.';
+    const casi = Math.abs(diferencia) <= 0.3;
+    const animo = casi ? '¡Casi lo logras!' : 'Sigue practicando.';
     mensaje = (diferencia < 0 ? 'Te faltaron ' : 'Te pasaste por ') + texto + ' s. ' + animo;
+    gatoDice(casi ? '¡Uy, casi! Otra vez.' : 'Mmm… yo te espero.', true);
   }
   $('reto-resultado').textContent = mensaje;
 });

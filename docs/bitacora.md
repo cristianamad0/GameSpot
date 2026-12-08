@@ -1084,6 +1084,191 @@ pruebas y pendientes. La entrada más reciente va al final.
   desplazamiento horizontal.
 - **Pendientes:** ninguno.
 
+## 2026-11-11 — SOA: logo visible sobre la pandilla y videos con reproducción automática
+
+- **Tarjeta:** CACS-40 (entrega final de Desarrollo Orientado a Servicios).
+- **Rama:** `feat/soa-logo-videos`
+- **Qué se hizo:**
+  - El salto del muñeco verde baja de 95 a 60 px y el logo queda por encima de
+    la escena (`z-index: 3`): el texto "TU ESPACIO GAMER" se ve completo
+    durante toda la animación.
+  - Los videos de "Conoce el local" se reproducen solos y sin sonido mientras
+    están en pantalla, también con "reducir movimiento" (en el PC del equipo
+    quedaban quietos por esa opción de Windows). Si el visitante pausa uno con
+    su botón, ese video no vuelve a arrancar solo.
+  - Se quitó el código que pausaba el video de fondo de la portada, que ya no
+    existe desde CACS-38.
+- **Pruebas:** `./mvnw test` en `soa/consumidor-web`: 10 pruebas, 0 fallos.
+  Prueba a mano a 1280 px, 960 px y 375 px: el muñeco verde no alcanza el
+  texto del logo en el punto más alto del salto; los cuatro videos arrancan al
+  llegar a la sección, se pausan al salir y el que se pausa a mano sigue
+  pausado al volver.
+- **Pendientes:** ninguno.
+
+## 2026-11-11 — SOA: la pandilla de la portada como botones Y, X, A y B
+
+- **Tarjeta:** CACS-41 (entrega final de Desarrollo Orientado a Servicios).
+- **Rama:** `feat/soa-pandilla-botones`
+- **Qué se hizo:**
+  - Los cuatro personajes de la portada ahora son botones de acción de un
+    control, con cara, brazos y pies: A verde, Y amarillo, X azul y B rojo.
+    Son diseño propio (solo letras y colores, sin logotipos de marcas).
+  - Se conservan las animaciones de CACS-39: la A salta y cae con "¡PUM!", la
+    Y y la X se empujan y la B se cae y se levanta. Siguen siendo decorativos
+    (`aria-hidden`) y quedan quietos con "reducir movimiento".
+- **Pruebas:** `./mvnw test` en `soa/consumidor-web`: 10 pruebas, 0 fallos.
+  Prueba a mano a 1280 px y 375 px: las cuatro letras se leen, las
+  animaciones corren, el salto de la A no alcanza el texto del logo y no hay
+  desplazamiento horizontal.
+- **Pendientes:** ninguno.
+
+## 2026-11-11 — SOA: botones Y, X, A y B negros con la letra de color
+
+- **Tarjeta:** CACS-42 (entrega final de Desarrollo Orientado a Servicios).
+- **Rama:** `feat/soa-botones-negros`
+- **Qué se hizo:**
+  - Siguiendo la referencia que compartió el equipo, los cuatro botones de la
+    portada pasan a ser negros brillantes con la letra grande de su color y un
+    aro del mismo color para que se distingan del fondo oscuro. Brazos y pies
+    también son negros con borde de color.
+  - Colores más cercanos a la referencia: A verde lima, B rojo anaranjado,
+    X azul cian y Y amarillo.
+  - Las animaciones de CACS-39 no cambian.
+- **Pruebas:** `./mvnw test` en `soa/consumidor-web`: 10 pruebas, 0 fallos.
+  Prueba a mano a 1280 px y 375 px: las letras se leen, los botones se
+  distinguen del fondo y no hay desplazamiento horizontal.
+- **Pendientes:** ninguno.
+
+## 2026-11-11 — SOA: gato animado en el Reto 10 segundos
+
+- **Tarjeta:** CACS-43 (entrega final de Desarrollo Orientado a Servicios).
+- **Rama:** `feat/soa-gato-reto`
+- **Qué se hizo:**
+  - La imagen del gato blanco frente al paisaje de bloques al atardecer, que
+    compartió el equipo, quedó en "Promoción vigente": el gato "vigila" el
+    cronómetro del Reto 10 segundos (`static/img/gato-reto.jpg`).
+  - Animación: acercamiento lento del paisaje, brillo del sol que pulsa y
+    nubes de bloques que cruzan el cielo. Marco con el degradado del atardecer
+    hacia el dorado y el morado neón de la página.
+  - Globo de diálogo que cambia con el cronómetro ("¿Te atreves con los
+    10,00?", "No parpadeo…" y un comentario según el resultado) y un brinco al
+    detenerlo. El globo es decorativo; el resultado se sigue anunciando en
+    `reto-resultado`.
+  - En computador va a la izquierda del texto y del cronómetro; en el celular,
+    arriba. Quieto con "reducir movimiento".
+- **Pruebas:** `./mvnw test` en `soa/consumidor-web`: 10 pruebas, 0 fallos.
+  Prueba a mano a 1280 px y 375 px: la imagen carga, el globo reacciona al
+  iniciar y detener el cronómetro y no hay desplazamiento horizontal.
+- **Pendientes:** la imagen la aportó el equipo; si se publica la página,
+  confirmar que se puede usar (el paisaje imita el estilo de un videojuego).
+
+## 2026-11-11 — SOA: título de la portada con voz propia y nueva distribución
+
+- **Tarjeta:** CACS-44 (entrega final de Desarrollo Orientado a Servicios).
+- **Rama:** `feat/soa-titulo-portada`
+- **Qué se hizo:**
+  - El título genérico ("Reserva tu turno y llega a jugar", con la etiqueta
+    "Tu punto de diversión" y el lema "Juega · Disfruta · Repite") cambió por
+    uno con la voz del barrio: "El parche GAMER de San Jorge", en tres líneas
+    de distinto tamaño, con "GAMER" grande en dorado y un subrayado a mano.
+  - Arriba, un aviso de horario con un punto verde que late ("Abierto todos
+    los días · 3 a 9 p. m."); junto al título, una calcomanía inclinada
+    ("¿Quién paga la revancha?").
+  - Texto y botones en tono conversacional ("Apartar mi turno", "Ver
+    consolas y precios"). Las cifras pasan a una tira tipo boleta con cortes
+    punteados (tres columnas en el celular), y el aviso del Reto 10 segundos
+    queda debajo en su propia línea.
+  - Se quitaron los estilos que ya no se usan (`portada__etiqueta`,
+    `portada__lema` y el color de los `span` del título). Los ids que usa
+    `app.js` no cambian.
+- **Pruebas:** `./mvnw test` en `soa/consumidor-web`: 10 pruebas, 0 fallos.
+  Prueba a mano a 1280, 375 y 360 px: las cifras se llenan desde los
+  servicios, el título no toca el logo ni la pandilla y no hay desplazamiento
+  horizontal.
+- **Pendientes:** ninguno.
+
+## 2026-11-11 — SOA: título "Salón GAMER de San Jorge" sin calcomanía
+
+- **Tarjeta:** CACS-45 (entrega final de Desarrollo Orientado a Servicios).
+- **Rama:** `feat/soa-salon-gamer`
+- **Qué se hizo:**
+  - El título de la portada pasa de "El parche GAMER de San Jorge" a "Salón
+    GAMER de San Jorge", a pedido del equipo.
+  - Se quitó la calcomanía "¿Quién paga la revancha?" con sus estilos y su
+    animación. El resto de la portada de CACS-44 no cambia.
+- **Pruebas:** `./mvnw test` en `soa/consumidor-web`: 10 pruebas, 0 fallos.
+  Prueba a mano a 1280 px y 360 px, sin desplazamiento horizontal.
+- **Pendientes:** ninguno.
+
+## 2026-11-11 — SOA: documentación técnica final en inglés y en español
+
+- **Tarjeta:** CACS-46 (entrega final de Desarrollo Orientado a Servicios).
+- **Rama:** `feat/soa-documentacion-final`
+- **Qué se hizo:**
+  - Se actualizó la documentación técnica en inglés (APA 7) y se agregó la
+    versión en español con el mismo contenido, cada una en DOCX y PDF, en
+    `soa/documentacion/`.
+  - Datos al día: cinco equipos, tarifa por hora y por media hora, horario
+    fijo de 3:00 a 9:00 p. m. todos los días, `/api/portal/horarios`, DTO con
+    la tarifa de media hora y 27 pruebas con sus casos (CP-36a a CP-38j).
+  - Nueva sección de reglas del negocio, que responde a la retroalimentación
+    de la docente: horario fijo, adelanto sin devolución, vencimiento de 15
+    minutos (definido, no implementado en esta versión) y tiempo adicional
+    fuera del alcance, después del flujo principal.
+  - Siete capturas nuevas en `soa/evidencias/` (tomadas con una copia aparte
+    de las tres aplicaciones, incluida la del catálogo detenido) en lugar de
+    las tres anteriores.
+  - El README del SOA suma las reglas del negocio y la lista de documentos.
+- **Pruebas:** documentos revisados página por página en PDF (28 páginas en
+  inglés y 29 en español).
+- **Pendientes:**
+  - Implementar el vencimiento de 15 minutos y el aviso de adelanto sin
+    devolución en la página; luego actualizar la tabla de reglas.
+
+## 2026-11-11 — SOA: vencimiento a los 15 minutos y adelanto sin devolución
+
+- **Tarjeta:** CACS-47 (entrega final de Desarrollo Orientado a Servicios).
+- **Rama:** `feat/soa-vencimiento-reservas` (parte de `feat/soa-documentacion-final`).
+- **Qué se hizo:**
+  - Proveedor de reservas: una reserva sin pagar vence a los 15 minutos de
+    creada. El vencimiento se calcula con `creada_en` y no se guarda: la
+    consulta de cruces y ocupación (`buscarActivasQueSeCruzan`) solo cuenta
+    las pendientes de los últimos 15 minutos, las respuestas muestran el estado
+    `EXPIRADA` y pagarla o cancelarla responde 409 con un mensaje claro. Así
+    vence a tiempo sin tarea programada y las bases existentes no cambian.
+  - `ReservaResponse` (y `ReservaDto` en la consumidora) suma `pagarAntesDe`,
+    el límite para pagar.
+  - Página: el mensaje de reserva creada y "Mis reservas" muestran la hora
+    límite de pago; la etiqueta "Vencida"; una nota con las dos reglas antes
+    de confirmar; y, al cancelar una reserva confirmada, una confirmación que
+    avisa que el adelanto no se devuelve.
+  - Postman comprueba `pagarAntesDe`; README, documentación técnica (inglés y
+    español) y PDF dicen que las dos reglas están implementadas.
+- **Pruebas:** `./mvnw test`: proveedor de reservas 11 pruebas (nuevas CP-37j y
+  CP-37k), consumidora 10 (CP-38c revisa `pagarAntesDe`), catálogo 8; 29 en
+  total, 0 fallos. Prueba a mano con una copia aparte de las tres
+  aplicaciones: plazo visible, nota de reglas y aviso al cancelar.
+- **Pendientes:** ninguno.
+
+## 2026-11-18 — Calidad: segunda medición de análisis estático
+
+- **Tarjeta:** CACS-48 (entrega final de Gerencia de Software, evidencia de
+  análisis estático).
+- **Rama:** `feat/analisis-estatico-final`
+- **Qué se hizo:**
+  - Reporte `docs/calidad/analisis-estatico-2026-11-18.md` sobre el backend de
+    `dev` (commit `7706427`), con Lizard 1.24.1, Checkstyle 10.26.1 y PMD
+    7.17.0, y su comparación con la medición del 7 de octubre.
+  - Salidas sin procesar junto al reporte: Lizard en texto, Checkstyle y PMD
+    en XML, con rutas relativas.
+  - El README enlaza las dos mediciones.
+- **Pruebas:** no aplica (solo documentación). Resultado de la medición:
+  complejidad máxima 9 (antes 6), promedio 1,6, 0 métodos sobre 10;
+  Checkstyle 0 advertencias en 81 archivos; PMD 0 hallazgos.
+- **Pendientes:**
+  - Checkstyle y PMD no se comparan de frente con el 7 de octubre porque
+    cambiaron la versión y las reglas; el reporte lo explica.
+
 ## 2026-11-10 — Correcciones de seguridad del pago con Wompi
 
 - **Tarjeta:** CACS-24 (HU-03).
