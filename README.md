@@ -25,6 +25,15 @@ Santo Tomás, sede Villavicencio).
 | Panel: equipos y tarifas (HU-06) | Implementado en `/admin/equipos`: poner equipos fuera de servicio o habilitarlos (con aviso de sus reservas futuras, que siguen activas) y cambiar la tarifa de cada modalidad o desactivarla; las reservas existentes conservan su precio. Backend: `GET /api/admin/equipos`, `PUT /api/admin/equipos/{id}/disponibilidad`, `GET /api/admin/modalidades` y `PUT /api/admin/modalidades/{id}` (solo `ADMIN`) |
 | Frontend: panel del administrador (HU-06 y HU-04) | Implementado en `/admin`: reservas del día por equipo con filtros, cancelar con motivo y completar; expiradas con pago aprobado; ajuste de puntos buscando al cliente por correo (`GET /api/admin/usuarios?email=`, solo `ADMIN`) |
 
+## Capturas
+
+Tomadas en la prueba de punta a punta de la versión SOA (11 de noviembre de 2026).
+Las demás están en [soa/evidencias](soa/evidencias).
+
+| Portada | Equipos y tarifas | Disponibilidad por bloques |
+| --- | --- | --- |
+| ![Portada de Game Spot](soa/evidencias/01-portada.jpg) | ![Catálogo de equipos con su tarifa](soa/evidencias/02-sesion-y-equipos.jpg) | ![Bloques de 30 minutos libres y ocupados](soa/evidencias/03-disponibilidad.jpg) |
+
 ## Tecnologías
 
 - Java 21 y Spring Boot 4 (Spring MVC, Spring Data JPA, Spring Security, Bean Validation)
