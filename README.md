@@ -1,5 +1,7 @@
 # GameSpot
 
+[![CI](https://github.com/cristianamad0/GameSpot/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/GameSpot/actions/workflows/ci.yml)
+
 Plataforma web de reservas por intervalos para Game Spot, con pago de adelanto y
 panel de administración. Proyecto del curso Gerencia de Software (Universidad
 Santo Tomás, sede Villavicencio).
