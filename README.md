@@ -1,5 +1,7 @@
 # GameSpot
 
+[![CI](https://github.com/cristianamad0/GameSpot/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/GameSpot/actions/workflows/ci.yml)
+
 Plataforma web de reservas por intervalos para Game Spot, con pago de adelanto y
 panel de administración. Proyecto del curso Gerencia de Software (Universidad
 Santo Tomás, sede Villavicencio).
@@ -24,6 +26,15 @@ Santo Tomás, sede Villavicencio).
 | Notificaciones por correo (HU-08) | Implementado: al confirmarse una reserva (pago simulado o Wompi) se programan la confirmación inmediata y el recordatorio 1 hora antes; una tarea cada minuto las envía con Gmail por SMTP y reintenta las que fallan. El recordatorio de una reserva cancelada no sale. Apagado hasta definir las credenciales |
 | Panel: equipos y tarifas (HU-06) | Implementado en `/admin/equipos`: poner equipos fuera de servicio o habilitarlos (con aviso de sus reservas futuras, que siguen activas) y cambiar la tarifa de cada modalidad o desactivarla; las reservas existentes conservan su precio. Backend: `GET /api/admin/equipos`, `PUT /api/admin/equipos/{id}/disponibilidad`, `GET /api/admin/modalidades` y `PUT /api/admin/modalidades/{id}` (solo `ADMIN`) |
 | Frontend: panel del administrador (HU-06 y HU-04) | Implementado en `/admin`: reservas del día por equipo con filtros, cancelar con motivo y completar; expiradas con pago aprobado; ajuste de puntos buscando al cliente por correo (`GET /api/admin/usuarios?email=`, solo `ADMIN`) |
+
+## Capturas
+
+Tomadas en la prueba de punta a punta de la versión SOA (11 de noviembre de 2026).
+Las demás están en [soa/evidencias](soa/evidencias).
+
+| Portada | Equipos y tarifas | Disponibilidad por bloques |
+| --- | --- | --- |
+| ![Portada de Game Spot](soa/evidencias/01-portada.jpg) | ![Catálogo de equipos con su tarifa](soa/evidencias/02-sesion-y-equipos.jpg) | ![Bloques de 30 minutos libres y ocupados](soa/evidencias/03-disponibilidad.jpg) |
 
 ## Tecnologías
 
@@ -288,8 +299,12 @@ npx ng test --watch=false
 
 ## Calidad de código
 
-El reporte de análisis estático y la forma de repetirlo están en
-[docs/calidad/analisis-estatico.md](docs/calidad/analisis-estatico.md).
+Hay dos mediciones de análisis estático, cada una con la forma de repetirla:
+
+- 7 de octubre de 2026:
+  [docs/calidad/analisis-estatico.md](docs/calidad/analisis-estatico.md).
+- 18 de noviembre de 2026, con la comparación entre las dos:
+  [docs/calidad/analisis-estatico-2026-11-18.md](docs/calidad/analisis-estatico-2026-11-18.md).
 
 ## Forma de trabajo
 
@@ -309,3 +324,7 @@ Los acuerdos completos están en [ESTANDARES.md](ESTANDARES.md). En resumen:
 
 - Cristian Farid Amado Peña
 - Cristian Santiago Silva Muñoz
+
+## Licencia
+
+[MIT](LICENSE). Las imágenes, logos y videos de Game Spot no hacen parte de la licencia.
